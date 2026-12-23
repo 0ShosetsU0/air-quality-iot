@@ -1,0 +1,49 @@
+services:
+
+  # ---------- База данных ----------
+  timescaledb:
+    image: timescale/timescaledb-ha:pg18-ts2.25
+    container_name: air-quality-timescaledb
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ecos
+      POSTGRES_PASSWORD: ecos_password
+      POSTGRES_DB: air_quality
+    ports:
+      - "5433:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecos -d air_quality"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------- MQTT-брокер ----------
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: air-quality-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"          # MQTT
+      - "9001:9001"          # WebSocket (опционально, для UI в браузере)
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -t '$$SYS/#' -C 1 -W 3 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  timescale_data:
+    driver: local
+  mosquitto_data:
+    driver: local
+  mosquitto_log:
+    driver: local

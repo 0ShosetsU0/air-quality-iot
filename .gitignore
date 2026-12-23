@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+# Секреты и окружение
+.env
+
+# Модели и артефакты (по желанию)
+*.keras
+*.h5
+*.pkl
+*.joblib
+
+# Логи и временные файлы
+*.log
+*.patched.keras
+tmp/
